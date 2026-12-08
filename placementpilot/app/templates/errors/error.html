@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="card card-soft p-4 p-md-5 text-center">
+  <p class="display-6 fw-bold text-navy mb-2">{{ code }}</p>
+  <p class="text-muted mb-4">{{ message }}</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-accent px-4">Back to home</a>
+</div>
+{% endblock %}

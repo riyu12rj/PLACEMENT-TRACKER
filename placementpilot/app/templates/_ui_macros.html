@@ -1,0 +1,15 @@
+{# Reusable UI pieces. Import with: {% from "_ui_macros.html" import status_badge %} #}
+
+{% macro status_badge(status) %}
+  {% set colours = {
+    "Interested": "light",
+    "Applied": "secondary",
+    "Online Assessment": "info",
+    "Shortlisted": "info",
+    "Interview": "primary",
+    "Offer": "success",
+    "Rejected": "danger",
+    "Withdrawn": "dark"
+  } %}
+  <span class="badge rounded-pill text-bg-{{ colours.get(status, 'secondary') }}">{{ status }}</span>
+{% endmacro %}

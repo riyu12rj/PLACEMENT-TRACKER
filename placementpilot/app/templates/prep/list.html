@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Preparation | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold text-navy mb-0">Preparation tracker</h1>
+    <p class="text-muted mb-0">Track the skills you are building for your internship search.</p>
+  </div>
+  <a href="{{ url_for('prep.create') }}" class="btn btn-accent">+ Add task</a>
+</div>
+
+{% if total %}
+  <div class="card card-soft p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 fw-bold text-navy mb-0">Overall progress</h2>
+      <span class="small text-muted">{{ done_total }} of {{ total }} tasks done</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Overall preparation progress"
+         aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100" style="height: 12px;">
+      <div class="progress-bar" style="width: {{ percent }}%; background: var(--purple);"></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    {% for group in groups %}
+      <div class="col-lg-6">
+        <div class="card card-soft p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h2 class="h6 fw-bold text-navy mb-0">{{ group.name }}</h2>
+            <span class="small text-muted">{{ group.done }}/{{ group.total }}</span>
+          </div>
+          <div class="progress mb-3" style="height: 6px;" role="progressbar"
+               aria-label="{{ group.name }} progress" aria-valuenow="{{ group.percent }}"
+               aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ group.percent }}%; background: var(--purple);"></div>
+          </div>
+
+          <ul class="list-group list-group-flush">
+            {% for item in group.tasks %}
+              {% set overdue = item.target_date and item.target_date < today and not item.is_completed %}
+              <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="{{ 'text-decoration-line-through text-muted' if item.is_completed }}">
+                  <div class="fw-semibold">{{ item.title }}</div>
+                  <div class="small text-muted">
+                    <span class="badge rounded-pill text-bg-{{ 'danger' if item.priority == 'High' else ('warning' if item.priority == 'Medium' else 'light') }}">{{ item.priority }}</span>
+                    {% if item.target_date %}
+                      <span class="ms-1 {{ 'text-danger fw-semibold' if overdue }}">
+                        Target {{ item.target_date.strftime('%d %b %Y') }}{% if overdue %} (overdue){% endif %}
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                  <form method="post" action="{{ url_for('prep.toggle', task_id=item.id) }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm {{ 'btn-success' if item.is_completed else 'btn-outline-success' }}">
+                      {{ 'Done' if item.is_completed else 'Mark done' }}
+                    </button>
+                  </form>
+                  <a href="{{ url_for('prep.edit', task_id=item.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <form method="post" action="{{ url_for('prep.delete', task_id=item.id) }}" class="m-0"
+                        data-confirm="Delete this task? This cannot be undone.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card card-soft p-5 text-center">
+    <h2 class="h5 text-navy">No preparation tasks yet</h2>
+    <p class="text-muted mb-3">Add a task such as "Solve 20 SQL joins" or "Practise a product case study".</p>
+    <a href="{{ url_for('prep.create') }}" class="btn btn-accent">Add your first task</a>
+  </div>
+{% endif %}
+{% endblock %}

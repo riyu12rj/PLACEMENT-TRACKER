@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_ui_macros.html" import status_badge %}
+{% block title %}{{ application.job_role }} at {{ application.company_name }} | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="{{ url_for('applications.list_applications') }}" class="small text-decoration-none">&larr; Back to applications</a>
+    <h1 class="h3 fw-bold text-navy mt-2 mb-1">{{ application.job_role }}</h1>
+    <p class="mb-0 text-muted">
+      {{ application.company_name }} &middot; {{ status_badge(application.status) }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('applications.edit', app_id=application.id) }}" class="btn btn-outline-primary">Edit</a>
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+      Delete
+    </button>
+  </div>
+</div>
+
+<div class="card card-soft p-4">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Category</dt>
+    <dd class="col-sm-9">{{ application.job_category }}</dd>
+
+    <dt class="col-sm-3">Job type</dt>
+    <dd class="col-sm-9">{{ application.job_type }}</dd>
+
+    <dt class="col-sm-3">Location</dt>
+    <dd class="col-sm-9">{{ application.job_location or '—' }}</dd>
+
+    <dt class="col-sm-3">Applied on</dt>
+    <dd class="col-sm-9">{{ application.application_date.strftime('%d %b %Y') if application.application_date else '—' }}</dd>
+
+    <dt class="col-sm-3">Deadline</dt>
+    <dd class="col-sm-9">{{ application.deadline.strftime('%d %b %Y') if application.deadline else '—' }}</dd>
+
+    <dt class="col-sm-3">Resume used</dt>
+    <dd class="col-sm-9">{{ application.resume.name if application.resume else 'None selected' }}</dd>
+
+    <dt class="col-sm-3">Job posting</dt>
+    <dd class="col-sm-9">
+      {% if application.job_url %}
+        <a href="{{ application.job_url }}" target="_blank" rel="noopener noreferrer">Open posting</a>
+      {% else %}
+        —
+      {% endif %}
+    </dd>
+
+    <dt class="col-sm-3">Job description</dt>
+    <dd class="col-sm-9 white-space-pre">{{ application.job_description or '—' }}</dd>
+
+    <dt class="col-sm-3">Notes</dt>
+    <dd class="col-sm-9 white-space-pre">{{ application.notes or '—' }}</dd>
+  </dl>
+</div>
+
+<!-- Delete confirmation. Nothing is deleted until the user confirms here. -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="deleteModalLabel">Delete this application?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        This permanently deletes your application for <strong>{{ application.job_role }}</strong>
+        at <strong>{{ application.company_name }}</strong>. This cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{{ url_for('applications.delete', app_id=application.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">Yes, delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

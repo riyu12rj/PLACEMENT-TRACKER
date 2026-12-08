@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "_ui_macros.html" import status_badge %}
+{% block title %}Applications | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold text-navy mb-0">Applications</h1>
+    <p class="text-muted mb-0">Every internship and job you have applied to, in one place.</p>
+  </div>
+  <a href="{{ url_for('applications.create') }}" class="btn btn-accent">+ Add application</a>
+</div>
+
+<!-- Search, filter and sort. GET forms put the filters in the URL, so they can be bookmarked. -->
+<form method="get" class="card card-soft p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold" for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ search }}" class="form-control"
+             placeholder="Company or role">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold" for="status">Status</label>
+      <select id="status" name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold" for="category">Category</label>
+      <select id="category" name="category" class="form-select">
+        <option value="">All categories</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold" for="sort">Sort by date</label>
+      <select id="sort" name="sort" class="form-select">
+        {% for value, label in sort_options.items() %}
+          <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-accent flex-fill">Apply</button>
+      {% if has_filters %}
+        <a href="{{ url_for('applications.list_applications') }}" class="btn btn-outline-secondary">Reset</a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+{% if applications %}
+  <div class="card card-soft p-0 table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Company</th>
+          <th>Role</th>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Applied</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in applications %}
+          <tr>
+            <td class="fw-semibold">{{ item.company_name }}</td>
+            <td>{{ item.job_role }}</td>
+            <td>{{ item.job_category }}</td>
+            <td>{{ item.job_type }}</td>
+            <td>{{ item.application_date.strftime('%d %b %Y') if item.application_date else '—' }}</td>
+            <td>{{ status_badge(item.status) }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('applications.detail', app_id=item.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+              <a href="{{ url_for('applications.edit', app_id=item.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted small mt-2">{{ applications|length }} application(s) shown</p>
+{% else %}
+  <div class="card card-soft p-5 text-center">
+    {% if has_filters %}
+      <h2 class="h5 text-navy">No applications match these filters</h2>
+      <p class="text-muted mb-3">Try a different search or reset the filters.</p>
+      <a href="{{ url_for('applications.list_applications') }}" class="btn btn-outline-secondary">Reset filters</a>
+    {% else %}
+      <h2 class="h5 text-navy">No applications yet</h2>
+      <p class="text-muted mb-3">Add your first internship application to start tracking it.</p>
+      <a href="{{ url_for('applications.create') }}" class="btn btn-accent">Add your first application</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

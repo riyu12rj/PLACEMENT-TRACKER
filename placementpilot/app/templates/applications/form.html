@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block title %}{{ heading }} | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h1 class="h3 fw-bold text-navy mb-0">{{ heading }}</h1>
+  <a href="{{ cancel_url }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+</div>
+
+<form method="post" novalidate class="card card-soft p-4 p-md-5">
+  {{ form.hidden_tag() }}
+
+  <h2 class="h6 text-uppercase text-muted mb-3">Job details</h2>
+  <div class="row">
+    <div class="col-md-6">{{ render_field(form.company_name) }}</div>
+    <div class="col-md-6">{{ render_field(form.job_role) }}</div>
+    <div class="col-md-4">{{ render_field(form.job_category) }}</div>
+    <div class="col-md-4">{{ render_field(form.job_type) }}</div>
+    <div class="col-md-4">{{ render_field(form.job_location) }}</div>
+    <div class="col-12">{{ render_field(form.job_url) }}</div>
+    <div class="col-12">{{ render_field(form.job_description) }}</div>
+  </div>
+
+  <h2 class="h6 text-uppercase text-muted mb-3 mt-2">Tracking</h2>
+  <div class="row">
+    <div class="col-md-4">{{ render_field(form.status) }}</div>
+    <div class="col-md-4">{{ render_field(form.application_date) }}</div>
+    <div class="col-md-4">{{ render_field(form.deadline) }}</div>
+    <div class="col-md-6">{{ render_field(form.resume_id) }}</div>
+    <div class="col-12">{{ render_field(form.notes) }}</div>
+  </div>
+
+  {{ form.submit(class="btn btn-accent px-4 py-2") }}
+</form>
+{% endblock %}

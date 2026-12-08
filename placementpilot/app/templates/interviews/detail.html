@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ interview.round_name }} at {{ interview.company_name }} | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="{{ url_for('interviews.list_interviews') }}" class="small text-decoration-none">&larr; Back to interviews</a>
+    <h1 class="h3 fw-bold text-navy mt-2 mb-1">{{ interview.round_name }} &middot; {{ interview.company_name }}</h1>
+    <p class="text-muted mb-0">{{ interview.job_role }} &middot; {{ interview.status }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('interviews.edit', interview_id=interview.id) }}" class="btn btn-outline-primary">Edit</a>
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete</button>
+  </div>
+</div>
+
+{% if is_upcoming %}
+  <div class="card card-soft p-4 mb-4 text-center">
+    <div class="small text-muted">Time until the interview</div>
+    {% if interview.interview_time %}
+      <div class="h3 fw-bold text-navy mb-0"
+           data-countdown="{{ interview.interview_date.isoformat() }}T{{ interview.interview_time.strftime('%H:%M') }}">
+        Calculating...
+      </div>
+    {% else %}
+      <div class="text-muted">Add an interview time to see a countdown.</div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="card card-soft p-4 mb-4">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">{{ interview.interview_date.strftime('%d %b %Y') }}</dd>
+
+    <dt class="col-sm-3">Time</dt>
+    <dd class="col-sm-9">{{ interview.interview_time.strftime('%H:%M') if interview.interview_time else '—' }}</dd>
+
+    <dt class="col-sm-3">Mode</dt>
+    <dd class="col-sm-9">{{ interview.mode }}</dd>
+
+    <dt class="col-sm-3">Meeting link or location</dt>
+    <dd class="col-sm-9">
+      {% if interview.meeting_link and interview.meeting_link.startswith(('http://', 'https://')) %}
+        <a href="{{ interview.meeting_link }}" target="_blank" rel="noopener noreferrer">Open meeting link</a>
+      {% else %}
+        {{ interview.meeting_link or '—' }}
+      {% endif %}
+    </dd>
+
+    <dt class="col-sm-3">Linked application</dt>
+    <dd class="col-sm-9">
+      {% if interview.application %}
+        <a href="{{ url_for('applications.detail', app_id=interview.application.id) }}">
+          {{ interview.application.job_role }} at {{ interview.application.company_name }}
+        </a>
+      {% else %}
+        Not linked
+      {% endif %}
+    </dd>
+
+    <dt class="col-sm-3">Preparation notes</dt>
+    <dd class="col-sm-9 white-space-pre">{{ interview.preparation_notes or '—' }}</dd>
+
+    <dt class="col-sm-3">Feedback</dt>
+    <dd class="col-sm-9 white-space-pre">{{ interview.feedback or '—' }}</dd>
+  </dl>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="deleteModalLabel">Delete this interview?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        This permanently deletes the <strong>{{ interview.round_name }}</strong> interview with
+        <strong>{{ interview.company_name }}</strong>. This cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{{ url_for('interviews.delete', interview_id=interview.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">Yes, delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/countdown.js') }}"></script>
+{% endblock %}

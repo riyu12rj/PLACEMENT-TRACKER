@@ -1,0 +1,11 @@
+{# Reusable form helpers. Import with: {% from "_form_macros.html" import render_field %} #}
+
+{% macro render_field(field) %}
+  <div class="mb-3">
+    {{ field.label(class="form-label fw-semibold") }}
+    {{ field(class="form-control" ~ (" is-invalid" if field.errors else "")) }}
+    {% for error in field.errors %}
+      <div class="invalid-feedback d-block">{{ error }}</div>
+    {% endfor %}
+  </div>
+{% endmacro %}

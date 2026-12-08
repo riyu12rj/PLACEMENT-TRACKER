@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block title %}API tokens | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold text-navy mb-0">API tokens</h1>
+  <p class="text-muted mb-0">Use a token to read and change your data from other apps, such as Postman or a script.</p>
+</div>
+
+{% if new_token %}
+  <div class="alert alert-success">
+    <strong>Your new token:</strong> copy it now. It will not be shown again.
+    <pre class="bg-white border rounded p-2 mt-2 mb-0 text-break"><code>{{ new_token }}</code></pre>
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card card-soft p-4 h-100">
+      <h2 class="h6 fw-bold text-navy mb-3">Create a token</h2>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.name) }}
+        {{ form.submit(class="btn btn-accent w-100") }}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card card-soft p-4 h-100">
+      <h2 class="h6 fw-bold text-navy mb-3">Your tokens</h2>
+      {% if tokens %}
+        <ul class="list-group list-group-flush">
+          {% for token in tokens %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold">{{ token.name }}</div>
+                <div class="small text-muted">
+                  Created {{ token.created_at.strftime('%d %b %Y') }} &middot;
+                  Last used: {{ token.last_used_at.strftime('%d %b %Y %H:%M') if token.last_used_at else 'never' }}
+                </div>
+              </div>
+              <form method="post" action="{{ url_for('account.revoke_token', token_id=token.id) }}" class="m-0"
+                    data-confirm="Revoke this token? Any app using it will stop working.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">You have no tokens yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card card-soft p-4 mt-4">
+  <h2 class="h6 fw-bold text-navy mb-2">How to use the API</h2>
+  <p class="small text-muted mb-2">Send the token in the Authorization header. Base address: <code>/api/v1</code></p>
+  <pre class="bg-light border rounded p-3 mb-0 small"><code>curl -H "Authorization: Bearer YOUR_TOKEN" http://127.0.0.1:5000/api/v1/applications
+
+curl -X POST -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" \
+     -d '{"company_name": "Acme", "job_role": "Python Intern", "job_category": "Software Development", "job_type": "Internship", "status": "Applied"}' \
+     http://127.0.0.1:5000/api/v1/applications</code></pre>
+</div>
+{% endblock %}

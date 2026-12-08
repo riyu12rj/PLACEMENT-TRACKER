@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Analytics | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold text-navy mb-0">Analytics</h1>
+  <p class="text-muted mb-0">Trends and conversion rates across your placement search.</p>
+</div>
+
+<!-- Key metrics -->
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+  <div class="col"><div class="card card-soft h-100 p-3">
+    <div class="small text-muted">Total applications</div>
+    <div class="stat-value">{{ stats.total }}</div>
+  </div></div>
+  <div class="col"><div class="card card-soft h-100 p-3">
+    <div class="small text-muted">Interviews</div>
+    <div class="stat-value">{{ stats.interview_total }}</div>
+  </div></div>
+  <div class="col"><div class="card card-soft h-100 p-3">
+    <div class="small text-muted">Offers</div>
+    <div class="stat-value">{{ stats.offers }}</div>
+  </div></div>
+  <div class="col"><div class="card card-soft h-100 p-3">
+    <div class="small text-muted">Success rate</div>
+    <div class="stat-value">{{ stats.success_rate ~ '%' if stats.success_rate is not none else '—' }}</div>
+  </div></div>
+  <div class="col"><div class="card card-soft h-100 p-3">
+    <div class="small text-muted">Interview conversion</div>
+    <div class="stat-value">{{ stats.conversion_rate ~ '%' if stats.conversion_rate is not none else '—' }}</div>
+  </div></div>
+</div>
+
+{% if stats.total %}
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="card card-soft p-4 h-100">
+        <h2 class="h6 fw-bold text-navy mb-1">Monthly application trend</h2>
+        <p class="small text-muted mb-3">The last 12 months.</p>
+        <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card card-soft p-4 h-100">
+        <h2 class="h6 fw-bold text-navy mb-1">Most applied categories</h2>
+        <p class="small text-muted mb-3">Applications per job category.</p>
+        <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card card-soft p-5 text-center mb-4">
+    <h2 class="h5 text-navy">No analytics yet</h2>
+    <p class="text-muted mb-3">Add applications to see trends and conversion rates.</p>
+    <a href="{{ url_for('applications.create') }}" class="btn btn-accent">Add an application</a>
+  </div>
+{% endif %}
+
+<!-- Company breakdown -->
+<div class="card card-soft p-4 mb-4">
+  <h2 class="h6 fw-bold text-navy mb-3">Company breakdown</h2>
+  {% if stats.company_rows %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Company</th>
+            <th class="text-end">Applications</th>
+            <th class="text-end">Reached interview</th>
+            <th class="text-end">Offers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in stats.company_rows %}
+            <tr>
+              <td class="fw-semibold">{{ row.company }}</td>
+              <td class="text-end">{{ row.applications }}</td>
+              <td class="text-end">{{ row.reached }}</td>
+              <td class="text-end">{{ row.offers }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">No company data yet.</p>
+  {% endif %}
+</div>
+
+<!-- How each metric is calculated -->
+<div class="card card-soft p-4 mb-4">
+  <h2 class="h6 fw-bold text-navy mb-3">How these numbers are calculated</h2>
+  <dl class="row mb-0">
+    <dt class="col-md-3">Success rate</dt>
+    <dd class="col-md-9">Offers ÷ total applications × 100.</dd>
+
+    <dt class="col-md-3">Reached interview</dt>
+    <dd class="col-md-9">
+      An application counts if its status is Interview or Offer, or if an interview record is linked to it.
+    </dd>
+
+    <dt class="col-md-3">Interview conversion</dt>
+    <dd class="col-md-9">Offers ÷ applications that reached interview × 100.</dd>
+
+    <dt class="col-md-3">Monthly trend</dt>
+    <dd class="col-md-9">
+      Applications counted by application date. If no date was entered, the date the application was added is used.
+    </dd>
+
+    <dt class="col-md-3">Company breakdown</dt>
+    <dd class="col-md-9">Counts per company name, showing the 10 companies you have applied to most.</dd>
+  </dl>
+  <p class="small text-muted mt-3 mb-0">
+    Note: PlacementPilot stores each application's current status, not its full history.
+    An application rejected after an interview is counted as Rejected, and it still counts as
+    reaching interview only when an interview record is linked to it.
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script type="application/json" id="chart-data">{{ chart|tojson }}</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

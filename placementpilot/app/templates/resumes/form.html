@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block title %}{{ heading }} | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h1 class="h3 fw-bold text-navy mb-0">{{ heading }}</h1>
+  <a href="{{ cancel_url }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+</div>
+
+<!-- enctype is required for file uploads -->
+<form method="post" enctype="multipart/form-data" novalidate class="card card-soft p-4 p-md-5">
+  {{ form.hidden_tag() }}
+  <div class="row">
+    <div class="col-md-6">{{ render_field(form.name) }}</div>
+    <div class="col-12">{{ render_field(form.skills_highlighted) }}</div>
+    <div class="col-12">
+      {{ render_field(form.resume_file) }}
+      <div class="form-text mb-3">
+        {% if current_file %}
+          A file is already attached. Uploading a new one replaces it.
+        {% else %}
+          Optional. You can add the file later.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {{ form.submit(class="btn btn-accent px-4 py-2") }}
+</form>
+{% endblock %}

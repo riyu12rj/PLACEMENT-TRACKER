@@ -1,0 +1,162 @@
+/* style.css - PlacementPilot theme: navy, white and subtle purple accents */
+
+:root {
+  --navy: #1e2a4a;
+  --purple: #7c5cff;
+  --purple-dark: #6748e6;
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.text-navy { color: var(--navy); }
+
+/* Overall two-column layout: sidebar + content */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--navy);
+  color: #fff;
+  padding: 1.5rem 1rem;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.sidebar .nav-link {
+  color: #c9d1e6;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.25rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+  background: rgba(124, 92, 255, 0.25);
+  color: #fff;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;   /* stops wide tables from pushing the layout off screen */
+  padding: 2rem;
+}
+
+/* Rounded white cards with a soft hover lift */
+.card-soft {
+  background: var(--card);
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 4px 18px rgba(30, 42, 74, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-soft:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(30, 42, 74, 0.12);
+}
+
+.btn-accent {
+  background: var(--purple);
+  color: #fff;
+  border: none;
+  border-radius: 0.6rem;
+}
+
+.btn-accent:hover {
+  background: var(--purple-dark);
+  color: #fff;
+}
+
+/* On phones and tablets the sidebar sits on top of the content */
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    padding: 1rem;
+  }
+  .brand {
+    margin-bottom: 0.5rem;
+  }
+  .content {
+    padding: 1rem;
+  }
+}
+
+/* Keeps line breaks in long text such as job descriptions and notes */
+.white-space-pre {
+  white-space: pre-line;
+}
+
+/* Fixed-height box so Chart.js charts keep a steady size */
+.chart-box {
+  position: relative;
+  height: 260px;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* ---- Kanban board ---- */
+.kanban-board {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;          /* columns scroll sideways on small screens */
+  align-items: flex-start;
+  padding-bottom: 0.5rem;
+}
+
+.kanban-column {
+  flex: 0 0 240px;
+  background: #eef1f8;
+  border-radius: 1rem;
+  padding: 0.75rem;
+  min-height: 320px;
+  transition: background 0.2s;
+}
+
+.kanban-column.drop-target {
+  background: #e4dcff;
+  outline: 2px dashed var(--purple);
+}
+
+.kanban-card {
+  cursor: grab;
+  border: none;
+}
+
+.kanban-card.dragging {
+  opacity: 0.5;
+}
+
+.kanban-list {
+  min-height: 60px;
+}
+
+.empty-drop {
+  border: 1px dashed #b6bfd3;
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  text-align: center;
+}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Interviews | PlacementPilot{% endblock %}
+
+{% macro interview_row(item, show_countdown) %}
+  <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <a href="{{ url_for('interviews.detail', interview_id=item.id) }}" class="fw-semibold text-decoration-none">
+        {{ item.company_name }} &middot; {{ item.job_role }}
+      </a>
+      <div class="small text-muted">
+        {{ item.round_name }} &middot;
+        {{ item.interview_date.strftime('%d %b %Y') }}
+        {% if item.interview_time %}at {{ item.interview_time.strftime('%H:%M') }}{% endif %}
+        &middot; {{ item.mode }}
+      </div>
+    </div>
+    <div class="text-end">
+      {% if show_countdown %}
+        {% if item.interview_time %}
+          <span class="badge text-bg-light" data-countdown="{{ item.interview_date.isoformat() }}T{{ item.interview_time.strftime('%H:%M') }}">Calculating...</span>
+        {% else %}
+          <span class="badge text-bg-light">Time not set</span>
+        {% endif %}
+      {% endif %}
+    </div>
+  </li>
+{% endmacro %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold text-navy mb-0">Interviews</h1>
+    <p class="text-muted mb-0">Upcoming rounds, past results and feedback.</p>
+  </div>
+  <a href="{{ url_for('interviews.create') }}" class="btn btn-accent">+ Add interview</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card card-soft p-4 h-100">
+      <h2 class="h6 fw-bold text-navy mb-2">Upcoming</h2>
+      {% if upcoming %}
+        <ul class="list-group list-group-flush">
+          {% for item in upcoming %}{{ interview_row(item, true) }}{% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No upcoming interviews. Add one to see its countdown here.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-soft p-4 h-100">
+      <h2 class="h6 fw-bold text-navy mb-1">Needs an update</h2>
+      <p class="small text-muted mb-2">These were scheduled, but the date has passed. Mark them completed or cancelled.</p>
+      {% if needs_update %}
+        <ul class="list-group list-group-flush">
+          {% for item in needs_update %}{{ interview_row(item, false) }}{% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">Nothing to update.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-soft p-4 h-100">
+      <h2 class="h6 fw-bold text-navy mb-2">Completed</h2>
+      {% if completed %}
+        <ul class="list-group list-group-flush">
+          {% for item in completed %}{{ interview_row(item, false) }}{% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No completed interviews yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-soft p-4 h-100">
+      <h2 class="h6 fw-bold text-navy mb-2">Cancelled</h2>
+      {% if cancelled %}
+        <ul class="list-group list-group-flush">
+          {% for item in cancelled %}{{ interview_row(item, false) }}{% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No cancelled interviews.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/countdown.js') }}"></script>
+{% endblock %}

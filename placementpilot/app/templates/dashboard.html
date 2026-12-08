@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | PlacementPilot{% endblock %}
+
+{% block content %}
+<!-- Header with the Quick Add button -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold text-navy mb-0">Hi, {{ current_user.name }}</h1>
+    <p class="text-muted mb-0">Here is how your placement search is going.</p>
+  </div>
+  <a href="{{ url_for('applications.create') }}" class="btn btn-accent">+ Quick add application</a>
+</div>
+
+<!-- Summary cards -->
+{% set cards = [
+  ("Total applications", stats.total),
+  ("Interviews scheduled", stats.interviews_scheduled),
+  ("Offers received", stats.offers),
+  ("Rejected", stats.rejected),
+  ("Upcoming interviews", stats.upcoming_count),
+] %}
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+  {% for label, value in cards %}
+    <div class="col">
+      <div class="card card-soft h-100 p-3">
+        <div class="small text-muted">{{ label }}</div>
+        <div class="stat-value">{{ value }}</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% if stats.total %}
+  <!-- Charts -->
+  <div class="row g-3 mb-3">
+    <div class="col-lg-8">
+      <div class="card card-soft p-4 h-100">
+        <h2 class="h6 fw-bold text-navy mb-1">Applications per month</h2>
+        <p class="small text-muted mb-3">The last 12 months, by application date.</p>
+        <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card card-soft p-4 h-100">
+        <h2 class="h6 fw-bold text-navy mb-1">Status breakdown</h2>
+        <p class="small text-muted mb-3">Where each application stands today.</p>
+        <div class="chart-box"><canvas id="statusChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="card card-soft p-4 h-100">
+        <h2 class="h6 fw-bold text-navy mb-1">Applications by job category</h2>
+        <p class="small text-muted mb-3">Which kinds of roles you are applying for.</p>
+        <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card card-soft p-4 h-100">
+        <h2 class="h6 fw-bold text-navy mb-1">Interview to offer</h2>
+        <p class="small text-muted mb-3">
+          Conversion rate:
+          <strong class="text-navy">{{ stats.conversion_rate ~ '%' if stats.conversion_rate is not none else 'Not enough data yet' }}</strong>
+        </p>
+        <div class="chart-box"><canvas id="funnelChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card card-soft p-5 text-center mb-4">
+    <h2 class="h5 text-navy">Your charts will appear here</h2>
+    <p class="text-muted mb-3">Add your first application and the charts will fill in automatically.</p>
+    <a href="{{ url_for('applications.create') }}" class="btn btn-accent">Add your first application</a>
+  </div>
+{% endif %}
+
+<!-- Recent applications and upcoming interviews -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card card-soft p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold text-navy mb-0">Recent applications</h2>
+        <a href="{{ url_for('applications.list_applications') }}" class="small">View all</a>
+      </div>
+      {% if stats.recent_applications %}
+        <ul class="list-group list-group-flush">
+          {% for item in stats.recent_applications %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <a href="{{ url_for('applications.detail', app_id=item.id) }}" class="fw-semibold text-decoration-none">
+                  {{ item.job_role }}
+                </a>
+                <div class="small text-muted">{{ item.company_name }}</div>
+              </div>
+              <span class="badge rounded-pill text-bg-secondary">{{ item.status }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No applications yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-soft p-4 h-100">
+      <h2 class="h6 fw-bold text-navy mb-2">Upcoming interviews</h2>
+      {% if stats.upcoming_interviews %}
+        <ul class="list-group list-group-flush">
+          {% for item in stats.upcoming_interviews %}
+            <li class="list-group-item px-0">
+              <div class="fw-semibold">{{ item.company_name }} &middot; {{ item.round_name }}</div>
+              <div class="small text-muted">
+                {{ item.interview_date.strftime('%d %b %Y') }}
+                {% if item.interview_time %}at {{ item.interview_time.strftime('%H:%M') }}{% endif %}
+                &middot; {{ item.mode }}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No upcoming interviews.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Preparation progress -->
+<div class="card card-soft p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h6 fw-bold text-navy mb-0">Preparation progress</h2>
+    <span class="small text-muted">{{ stats.prep_done }} of {{ stats.prep_total }} tasks done</span>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Preparation progress"
+       aria-valuenow="{{ stats.prep_percent }}" aria-valuemin="0" aria-valuemax="100"
+       style="height: 12px;">
+    <div class="progress-bar" style="width: {{ stats.prep_percent }}%; background: var(--purple);"></div>
+  </div>
+  <p class="small text-muted mt-2 mb-0">{{ stats.prep_percent }}% complete</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script type="application/json" id="chart-data">{{ chart|tojson }}</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

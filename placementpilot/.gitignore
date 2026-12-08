@@ -1,0 +1,26 @@
+# Virtual environment
+venv/
+.venv/
+
+# Secrets
+.env
+
+# Local database and uploads
+*.db
+*.sqlite3
+uploads/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

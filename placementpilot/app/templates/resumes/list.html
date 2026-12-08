@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Resumes | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold text-navy mb-0">Resume versions</h1>
+    <p class="text-muted mb-0">Keep a version for each role, such as Python Developer or Product Intern.</p>
+  </div>
+  <a href="{{ url_for('resumes.create') }}" class="btn btn-accent">+ Add resume version</a>
+</div>
+
+{% if resumes %}
+  <div class="row g-3">
+    {% for resume in resumes %}
+      <div class="col-md-6 col-xl-4">
+        <div class="card card-soft p-4 h-100 d-flex flex-column">
+          <h2 class="h6 fw-bold text-navy mb-1">{{ resume.name }}</h2>
+          <div class="small text-muted mb-3">
+            Added {{ resume.created_at.strftime('%d %b %Y') }} &middot;
+            Used in {{ resume.applications|length }} application(s)
+          </div>
+
+          <p class="small mb-3 white-space-pre">
+            <strong>Highlighted skills:</strong>
+            {{ resume.skills_highlighted or 'None listed' }}
+          </p>
+
+          <div class="mt-auto d-flex flex-wrap gap-2">
+            {% if resume.file_name %}
+              <a href="{{ url_for('resumes.download', resume_id=resume.id) }}" class="btn btn-sm btn-outline-secondary">Download file</a>
+            {% else %}
+              <span class="small text-muted align-self-center">No file attached</span>
+            {% endif %}
+            <a href="{{ url_for('resumes.edit', resume_id=resume.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form method="post" action="{{ url_for('resumes.delete', resume_id=resume.id) }}" class="m-0"
+                  data-confirm="Delete this resume version? Applications that used it will keep their record.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card card-soft p-5 text-center">
+    <h2 class="h5 text-navy">No resume versions yet</h2>
+    <p class="text-muted mb-3">Create a version for each role you apply to, then link it to your applications.</p>
+    <a href="{{ url_for('resumes.create') }}" class="btn btn-accent">Add your first resume version</a>
+  </div>
+{% endif %}
+{% endblock %}

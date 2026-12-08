@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Pipeline | PlacementPilot{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h1 class="h3 fw-bold text-navy mb-0">Application pipeline</h1>
+  <p class="text-muted mb-0">
+    Drag a card to another column to update its status. On touch screens, use the
+    <strong>Move to</strong> menu on each card.
+  </p>
+</div>
+
+<div id="kanban-status" class="small mb-2" role="status" aria-live="polite"></div>
+
+<div id="kanban" class="kanban-board">
+  {% for column in columns %}
+    <section class="kanban-column" data-target="{{ column.target }}" data-statuses="{{ column.statuses|join(',') }}">
+      <header class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold text-navy mb-0">{{ column.title }}</h2>
+        <span class="badge rounded-pill text-bg-light column-count">{{ column.apps|length }}</span>
+      </header>
+
+      <div class="kanban-list">
+        {% for item in column.apps %}
+          <article class="kanban-card card card-soft p-3 mb-2" draggable="true"
+                   data-id="{{ item.id }}" data-status="{{ item.status }}">
+            <a href="{{ url_for('applications.detail', app_id=item.id) }}"
+               class="fw-semibold text-decoration-none d-block">{{ item.job_role }}</a>
+            <div class="small text-muted mb-2">{{ item.company_name }}</div>
+
+            <label class="visually-hidden" for="move-{{ item.id }}">Move {{ item.job_role }} to</label>
+            <select id="move-{{ item.id }}" class="form-select form-select-sm move-select" data-id="{{ item.id }}">
+              {% for s in all_statuses %}
+                <option value="{{ s }}" {% if s == item.status %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </article>
+        {% else %}
+          <p class="small text-muted empty-drop mb-0">Drop applications here</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pipeline.js') }}"></script>
+{% endblock %}
