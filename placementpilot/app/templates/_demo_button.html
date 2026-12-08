@@ -1,0 +1,8 @@
+{# Reusable "Try the demo" button. Use with: {% include "_demo_button.html" %} #}
+<form method="post" action="{{ url_for('demo.try_demo') }}" class="mb-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-accent w-100 py-2">Try the demo (no sign-up)</button>
+  <div class="form-text text-center">
+    Opens a private sandbox with sample data. It is deleted after 24 hours.
+  </div>
+</form>

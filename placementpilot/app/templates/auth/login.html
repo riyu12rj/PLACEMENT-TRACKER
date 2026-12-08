@@ -6,8 +6,16 @@
 <div class="row justify-content-center">
   <div class="col-md-8 col-lg-5">
     <div class="card card-soft p-4 p-md-5">
-      <h1 class="h4 fw-bold text-navy mb-1">Welcome back</h1>
-      <p class="text-muted mb-4">Log in to see your placement pipeline.</p>
+      <h1 class="h4 fw-bold text-navy mb-1">Log in</h1>
+      <p class="text-muted mb-4">Explore instantly, or log in with your own account.</p>
+
+      {% include "_demo_button.html" %}
+
+      <div class="d-flex align-items-center gap-2 my-4">
+        <hr class="flex-grow-1">
+        <span class="small text-muted">or log in</span>
+        <hr class="flex-grow-1">
+      </div>
 
       <form method="post" novalidate>
         {{ form.hidden_tag() }}
@@ -17,7 +25,7 @@
           {{ form.remember(class="form-check-input") }}
           {{ form.remember.label(class="form-check-label") }}
         </div>
-        {{ form.submit(class="btn btn-accent w-100 py-2") }}
+        {{ form.submit(class="btn btn-outline-primary w-100 py-2") }}
       </form>
 
       <p class="text-center text-muted mt-4 mb-0">

@@ -55,10 +55,11 @@ def create_app(config_class=Config):
     from .routes.resumes import resumes_bp
     from .routes.account import account_bp
     from .api import api_bp
+    from .routes.demo import demo_bp
 
     for blueprint in (
         main_bp, auth_bp, applications_bp, analytics_bp, pipeline_bp,
-        interviews_bp, prep_bp, resumes_bp, account_bp, api_bp,
+        interviews_bp, prep_bp, resumes_bp, account_bp, api_bp, demo_bp,
     ):
         app.register_blueprint(blueprint)
 
